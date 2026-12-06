@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'theme.dart';
 
+import 'home.dart';
+import 'report.dart';
+
 void main() {
   runApp(const MyApp());
 }
@@ -36,11 +39,13 @@ class _PawRescueHomeState extends State<PawRescueHome> {
       appBar: AppBar(title: const Text('Paw Rescue')),
       body: IndexedStack(
         index: selectedTab,
-        children: const [
-          Center(child: Text('Home')),
-          Center(child: Text('Rescue Map')),
-          Center(child: Text('Report an Animal')),
-          Center(child: Text('My Profile')),
+        children: [
+          HomeScreen(
+            openMap: () => setState(() => selectedTab = 1),
+          ),
+          const Center(child: Text('Rescue Map')),
+          ReportScreen(active: selectedTab == 2),
+          const Center(child: Text('My Profile')),
         ],
       ),
       bottomNavigationBar: NavigationBar(
