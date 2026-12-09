@@ -4,22 +4,27 @@ namespace App\Http\Controllers;
 
 use App\Models\Report;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class AdminReportController extends Controller
 {
     // Display all animal reports
     public function index(Request $request)
     {
-        $query = Report::query();
+        $query = Report::with('user');
 
-        // Search by animal type, category or description
+        // Search by username, name, animal type, category or description
         if ($request->filled('search')) {
             $search = $request->search;
 
             $query->where(function ($q) use ($search) {
                 $q->where('animal_type', 'like', "%{$search}%")
                   ->orWhere('category', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhereHas('user', function ($userQuery) use ($search) {
+                      $userQuery->where('username', 'like', "%{$search}%")
+                                ->orWhere('name', 'like', "%{$search}%");
+                  });
             });
         }
 
@@ -33,44 +38,54 @@ class AdminReportController extends Controller
             $query->where('category', $request->category);
         }
 
+        // Filter by report date
+        if ($request->filled('date')) {
+            $query->whereDate('reported_at', $request->date);
+        }
+
         // Filter by report status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        $reports = $query->latest()->paginate(10)->withQueryString();
+        $reports = $query->latest('reported_at')->paginate(10)->withQueryString();
 
-        // Get available filter options from the database
-        $animalTypes = Report::select('animal_type')
-            ->distinct()
-            ->whereNotNull('animal_type')
-            ->pluck('animal_type');
+        // Filter options: the mobile form options plus any other values saved in the database
+        $animalTypes = collect(Report::ANIMAL_TYPES)
+            ->merge(Report::whereNotNull('animal_type')->distinct()->pluck('animal_type'))
+            ->unique()
+            ->values();
 
-        $categories = Report::select('category')
-            ->distinct()
-            ->whereNotNull('category')
-            ->pluck('category');
+        $categories = collect(Report::CATEGORIES)
+            ->merge(Report::whereNotNull('category')->distinct()->pluck('category'))
+            ->unique()
+            ->values();
+
+        $statuses = Report::STATUSES;
 
         return view('admin.reports.index', compact(
             'reports',
             'animalTypes',
-            'categories'
+            'categories',
+            'statuses'
         ));
     }
 
     // Display one report
     public function show($id)
     {
-        $report = Report::findOrFail($id);
+        $report = Report::with('user')->findOrFail($id);
 
-        return view('admin.reports.show', compact('report'));
+        $statuses = Report::STATUSES;
+
+        return view('admin.reports.show', compact('report', 'statuses'));
     }
 
     // Update report status
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:New,In Progress,Resolved',
+            'status' => ['required', Rule::in(Report::STATUSES)],
         ]);
 
         $report = Report::findOrFail($id);

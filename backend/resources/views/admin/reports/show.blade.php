@@ -1,192 +1,188 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Report Details | Paw Rescue Together</title>
+    @include('admin.partials.head')
+    <title>Report Details | Paw Rescue</title>
 
     <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f7f5;
-            color: #26352d;
-        }
-
-        .navbar {
-            background: #276749;
-            color: white;
-            padding: 18px 30px;
-        }
-
-        .container {
-            max-width: 850px;
-            margin: 30px auto;
-            padding: 25px;
-            background: white;
-            border-radius: 10px;
-        }
-
-        .back {
-            color: #276749;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
         .detail {
             padding: 13px 0;
-            border-bottom: 1px solid #e5eae6;
+            border-bottom: 1px solid var(--paw-line);
+            display: flex;
+            gap: 10px;
         }
 
         .detail strong {
-            display: inline-block;
-            width: 160px;
+            flex: 0 0 160px;
         }
 
-        img {
+        .report-photo {
             max-width: 100%;
             max-height: 350px;
-            border-radius: 8px;
+            border-radius: var(--paw-card-radius);
             margin-top: 10px;
+            border: 3px solid var(--paw-cream);
         }
 
-        select {
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
+        .status-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
         }
 
-        button {
-            padding: 10px 16px;
-            border: none;
-            border-radius: 6px;
-            background: #276749;
-            color: white;
-            cursor: pointer;
-        }
-
-        .delete-button {
-            background: #c0392b;
-        }
-
-        .message {
-            padding: 12px;
-            background: #e5f3e9;
-            color: #276749;
-            border-radius: 6px;
+        .status-form select {
+            width: auto;
+            min-width: 220px;
         }
 
         .actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
             margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .detail {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .detail strong {
+                flex: none;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <div class="navbar">
-        <h2>🐾 Paw Rescue Together - Admin</h2>
-    </div>
+    @include('admin.partials.navbar')
 
-    <div class="container">
+    <div class="container-narrow">
 
-        <a class="back" href="{{ route('admin.reports.index') }}">
+        <a class="back-link" href="{{ route('admin.reports.index') }}">
             ← Back to Reports
         </a>
 
-        <h1>Report Details #{{ $report->id }}</h1>
-
         @if (session('success'))
-            <p class="message">{{ session('success') }}</p>
+            <div class="message">{{ session('success') }}</div>
         @endif
 
-        <div class="detail">
-            <strong>Animal Type:</strong>
-            {{ $report->animal_type }}
+        <div class="card">
+
+            <h1>
+                Report Details #{{ $report->id }}
+                <span class="status {{ $report->status_class }}">{{ $report->status }}</span>
+            </h1>
+
+            <div class="detail">
+                <strong>Reported By:</strong>
+                <span>
+                    @if ($report->user)
+                        {{ $report->user->name }} ({{ $report->user->username ?? 'no username' }})
+                    @else
+                        Unknown user
+                    @endif
+                </span>
+            </div>
+
+            <div class="detail">
+                <strong>Animal Type:</strong>
+                <span>{{ $report->animal_type }}</span>
+            </div>
+
+            <div class="detail">
+                <strong>Category:</strong>
+                <span>{{ $report->category }}</span>
+            </div>
+
+            <div class="detail">
+                <strong>Description:</strong>
+                <span>{{ $report->description }}</span>
+            </div>
+
+            <div class="detail">
+                <strong>Date &amp; Time:</strong>
+                <span>{{ $report->reported_at?->format('d/m/Y h:i A') }}</span>
+            </div>
+
+            <div class="detail">
+                <strong>Current Status:</strong>
+                <span>{{ $report->status }}</span>
+            </div>
+
+            <div class="detail">
+                <strong>GPS Coordinates:</strong>
+                <span>
+                    @if ($report->latitude !== null && $report->longitude !== null)
+                        {{ $report->latitude }}, {{ $report->longitude }}
+                        (<a href="https://www.google.com/maps?q={{ $report->latitude }},{{ $report->longitude }}"
+                            target="_blank">View on Google Maps</a>)
+                    @else
+                        Not provided
+                    @endif
+                </span>
+            </div>
+
+            <div class="detail">
+                <strong>User Agent:</strong>
+                <span>{{ $report->user_agent ?? 'Not recorded' }}</span>
+            </div>
+
+            <div class="detail">
+                <strong>Report Photo:</strong>
+                <span>
+                    @if ($report->photo_path)
+                        <img class="report-photo"
+                             src="{{ asset('storage/' . $report->photo_path) }}"
+                             alt="Animal report photo">
+                    @else
+                        No photo uploaded for this report.
+                    @endif
+                </span>
+            </div>
+
         </div>
 
-        <div class="detail">
-            <strong>Category:</strong>
-            {{ $report->category }}
-        </div>
+        <div class="card">
 
-        <div class="detail">
-            <strong>Description:</strong>
-            {{ $report->description }}
-        </div>
+            <h3>Update Report Status</h3>
 
-        <div class="detail">
-            <strong>Reported Date:</strong>
-            {{ $report->reported_at }}
-        </div>
-
-        <div class="detail">
-            <strong>Current Status:</strong>
-            {{ $report->status }}
-        </div>
-
-        <div class="detail">
-            <strong>Location:</strong>
-            {{ $report->latitude ?? 'Not provided' }},
-            {{ $report->longitude ?? 'Not provided' }}
-        </div>
-
-        <div class="detail">
-            <strong>Report Photo:</strong>
-
-            @if ($report->photo_path)
-                <br>
-                <img src="{{ asset('storage/' . $report->photo_path) }}"
-                     alt="Animal report photo">
-            @else
-                <p>No photo uploaded for this report.</p>
-            @endif
-        </div>
-
-        <h3>Update Report Status</h3>
-
-        <form method="POST"
-              action="{{ route('admin.reports.updateStatus', $report->id) }}">
-
-            @csrf
-            @method('PUT')
-
-            <select name="status" required>
-                <option value="New" {{ $report->status == 'New' ? 'selected' : '' }}>
-                    New
-                </option>
-
-                <option value="In Progress" {{ $report->status == 'In Progress' ? 'selected' : '' }}>
-                    In Progress
-                </option>
-
-                <option value="Resolved" {{ $report->status == 'Resolved' ? 'selected' : '' }}>
-                    Resolved
-                </option>
-            </select>
-
-            <button type="submit">Update Status</button>
-        </form>
-
-        @if ($errors->any())
-            <p style="color: red;">{{ $errors->first() }}</p>
-        @endif
-
-        <div class="actions">
             <form method="POST"
-                  action="{{ route('admin.reports.destroy', $report->id) }}"
-                  onsubmit="return confirm('Are you sure you want to delete this report?')">
+                  action="{{ route('admin.reports.updateStatus', $report->id) }}"
+                  class="status-form">
 
                 @csrf
-                @method('DELETE')
+                @method('PUT')
 
-                <button type="submit" class="delete-button">
-                    Delete Report
-                </button>
+                <select name="status" required>
+                    @foreach ($statuses as $status)
+                        <option value="{{ $status }}" {{ $report->status == $status ? 'selected' : '' }}>
+                            {{ $status }}
+                        </option>
+                    @endforeach
+                </select>
+
+                <button type="submit">Update Status</button>
             </form>
+
+            @if ($errors->any())
+                <p class="field-error">{{ $errors->first() }}</p>
+            @endif
+
+            <div class="actions">
+                <form method="POST"
+                      action="{{ route('admin.reports.destroy', $report->id) }}"
+                      onsubmit="return confirm('Are you sure you want to delete this report?')">
+
+                    @csrf
+                    @method('DELETE')
+
+                    <button type="submit" class="btn-danger">
+                        Delete Report
+                    </button>
+                </form>
+            </div>
+
         </div>
 
     </div>

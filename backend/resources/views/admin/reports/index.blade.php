@@ -1,160 +1,63 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Reports | Paw Rescue Together</title>
+    @include('admin.partials.head')
+    <title>Manage Reports | Paw Rescue</title>
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f7f5;
-            color: #26352d;
-        }
-
-        .navbar {
-            background: #276749;
-            color: white;
-            padding: 18px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .navbar h2 {
-            margin: 0;
-        }
-
-        .navbar a {
-            color: white;
-            text-decoration: none;
-            margin-left: 20px;
-        }
-
-        .container {
-            padding: 30px;
-        }
-
-        .top-section {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .back-link {
-            color: #276749;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .filter-box, .table-box {
-            background: white;
-            padding: 22px;
-            border-radius: 10px;
-            margin-top: 22px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        }
-
         .filters {
             display: grid;
-            grid-template-columns: 2fr 1fr 1fr 1fr auto auto;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto auto;
             gap: 10px;
+            align-items: end;
         }
 
-        input, select {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #d5ded8;
-            border-radius: 6px;
+        .filters label {
+            font-size: 12px;
+            color: var(--paw-ink-soft);
+            margin-bottom: 4px;
         }
 
-        button, .reset-button {
-            padding: 11px 16px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            text-decoration: none;
-            text-align: center;
-            font-weight: bold;
+        .reports-table {
+            min-width: 1150px;
+            font-size: 13px;
         }
 
-        .search-button {
-            background: #276749;
-            color: white;
+        .reports-table th,
+        .reports-table td {
+            padding: 10px 8px;
         }
 
-        .reset-button {
-            background: #e5eae6;
-            color: #26352d;
+        .user-agent {
+            max-width: 160px;
+            font-size: 12px;
+            color: var(--paw-ink-soft);
+            word-break: break-word;
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 750px;
+        .description {
+            max-width: 200px;
         }
 
-        th, td {
-            padding: 14px;
-            text-align: left;
-            border-bottom: 1px solid #e5eae6;
+        .photo {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid var(--paw-cream);
         }
 
-        th {
-            background: #f0f5f1;
-        }
-
-        .status {
-            display: inline-block;
-            padding: 6px 10px;
-            border-radius: 15px;
-            background: #e5f3e9;
-            color: #276749;
+        .gps a {
             font-size: 12px;
         }
 
-        .view-button {
-            color: #276749;
-            font-weight: bold;
-            text-decoration: none;
-        }
-
-        .message {
-            padding: 12px;
-            background: #e5f3e9;
-            color: #276749;
-            border-radius: 6px;
-            margin-top: 15px;
-        }
-
-        .empty {
-            text-align: center;
-            padding: 25px;
-            color: #777;
-        }
-
-        .pagination {
-            margin-top: 20px;
-        }
-
-        @media (max-width: 900px) {
+        @media (max-width: 1100px) {
             .filters {
-                grid-template-columns: 1fr 1fr;
-            }
-
-            .container {
-                padding: 18px;
+                grid-template-columns: 1fr 1fr 1fr;
             }
         }
 
-        @media (max-width: 500px) {
+        @media (max-width: 600px) {
             .filters {
                 grid-template-columns: 1fr;
             }
@@ -164,17 +67,11 @@
 
 <body>
 
-    <div class="navbar">
-        <h2>🐾 Paw Rescue Together</h2>
-        <div>
-            <a href="{{ route('admin.dashboard') }}">Dashboard</a>
-            <a href="{{ route('admin.reports.index') }}">Reports</a>
-        </div>
-    </div>
+    @include('admin.partials.navbar')
 
     <div class="container">
 
-        <div class="top-section">
+        <div class="page-header">
             <div>
                 <h1>Manage Animal Reports</h1>
                 <p>View and manage reports submitted by users.</p>
@@ -189,67 +86,100 @@
             <div class="message">{{ session('success') }}</div>
         @endif
 
-        <div class="filter-box">
+        <div class="card">
             <h3>Search and Filter Reports</h3>
 
             <form method="GET" action="{{ route('admin.reports.index') }}">
                 <div class="filters">
 
-                    <input
-                        type="text"
-                        name="search"
-                        placeholder="Search animal, category or description..."
-                        value="{{ request('search') }}"
-                    >
+                    <div>
+                        <label for="search">Search</label>
+                        <input
+                            type="text"
+                            id="search"
+                            name="search"
+                            placeholder="Username, animal, category or description..."
+                            value="{{ request('search') }}"
+                        >
+                    </div>
 
-                    <select name="animal_type">
-                        <option value="">All Animal Types</option>
-                        @foreach ($animalTypes as $type)
-                            <option value="{{ $type }}"
-                                {{ request('animal_type') == $type ? 'selected' : '' }}>
-                                {{ $type }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <div>
+                        <label for="animal_type">Animal Type</label>
+                        <select id="animal_type" name="animal_type">
+                            <option value="">All Animal Types</option>
+                            @foreach ($animalTypes as $type)
+                                <option value="{{ $type }}"
+                                    {{ request('animal_type') == $type ? 'selected' : '' }}>
+                                    {{ $type }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
 
-                    <select name="category">
-                        <option value="">All Categories</option>
-                        @foreach ($categories as $category)
-                            <option value="{{ $category }}"
-                                {{ request('category') == $category ? 'selected' : '' }}>
-                                {{ $category }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <div>
+                        <label for="category">Category</label>
+                        <select id="category" name="category">
+                            <option value="">All Categories</option>
+                            @foreach ($categories as $category)
+                                <option value="{{ $category }}"
+                                    {{ request('category') == $category ? 'selected' : '' }}>
+                                    {{ $category }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
 
-                    <select name="status">
-                        <option value="">All Statuses</option>
-                        <option value="New" {{ request('status') == 'New' ? 'selected' : '' }}>New</option>
-                        <option value="In Progress" {{ request('status') == 'In Progress' ? 'selected' : '' }}>In Progress</option>
-                        <option value="Resolved" {{ request('status') == 'Resolved' ? 'selected' : '' }}>Resolved</option>
-                    </select>
+                    <div>
+                        <label for="date">Date</label>
+                        <input
+                            type="date"
+                            id="date"
+                            name="date"
+                            value="{{ request('date') }}"
+                        >
+                    </div>
 
-                    <button type="submit" class="search-button">Apply</button>
+                    <div>
+                        <label for="status">Status</label>
+                        <select id="status" name="status">
+                            <option value="">All Statuses</option>
+                            @foreach ($statuses as $status)
+                                <option value="{{ $status }}"
+                                    {{ request('status') == $status ? 'selected' : '' }}>
+                                    {{ $status }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
 
-                    <a href="{{ route('admin.reports.index') }}" class="reset-button">
-                        Reset
-                    </a>
+                    <div>
+                        <button type="submit">Apply</button>
+                    </div>
+
+                    <div>
+                        <a href="{{ route('admin.reports.index') }}" class="btn btn-soft">Reset</a>
+                    </div>
 
                 </div>
             </form>
         </div>
 
-        <div class="table-box">
+        <div class="card">
             <h3>All Reports ({{ $reports->total() }})</h3>
 
-            <div style="overflow-x: auto;">
-                <table>
+            <div class="table-wrap">
+                <table class="reports-table">
                     <thead>
                         <tr>
-                            <th>Report ID</th>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Date &amp; Time</th>
+                            <th>User Agent</th>
                             <th>Animal Type</th>
                             <th>Category</th>
-                            <th>Reported Date</th>
+                            <th>Description</th>
+                            <th>Photo</th>
+                            <th>GPS Coordinates</th>
                             <th>Status</th>
                             <th>Action</th>
                         </tr>
@@ -259,22 +189,67 @@
                         @forelse ($reports as $report)
                             <tr>
                                 <td>#{{ $report->id }}</td>
-                                <td>{{ $report->animal_type }}</td>
-                                <td>{{ $report->category }}</td>
-                                <td>{{ $report->reported_at }}</td>
+
                                 <td>
-                                    <span class="status">{{ $report->status }}</span>
+                                    @if ($report->user)
+                                        {{ $report->user->username ?? '-' }}
+                                        <div class="small">{{ $report->user->name }}</div>
+                                    @else
+                                        <span class="small">Unknown user</span>
+                                    @endif
                                 </td>
+
                                 <td>
-                                    <a class="view-button"
-                                       href="{{ route('admin.reports.show', $report->id) }}">
-                                        View Details
+                                    {{ $report->reported_at?->format('d/m/Y') }}
+                                    <div class="small">{{ $report->reported_at?->format('h:i A') }}</div>
+                                </td>
+
+                                <td class="user-agent">{{ $report->user_agent ?? '-' }}</td>
+
+                                <td>{{ $report->animal_type }}</td>
+
+                                <td>{{ $report->category }}</td>
+
+                                <td class="description">
+                                    {{ \Illuminate\Support\Str::limit($report->description, 80) }}
+                                </td>
+
+                                <td>
+                                    @if ($report->photo_path)
+                                        <a href="{{ asset('storage/' . $report->photo_path) }}" target="_blank">
+                                            <img class="photo"
+                                                 src="{{ asset('storage/' . $report->photo_path) }}"
+                                                 alt="Report photo">
+                                        </a>
+                                    @else
+                                        <span class="small">No photo</span>
+                                    @endif
+                                </td>
+
+                                <td class="gps">
+                                    @if ($report->latitude !== null && $report->longitude !== null)
+                                        {{ $report->latitude }},<br>{{ $report->longitude }}
+                                        <br>
+                                        <a href="https://www.google.com/maps?q={{ $report->latitude }},{{ $report->longitude }}"
+                                           target="_blank">View on map</a>
+                                    @else
+                                        <span class="small">Not provided</span>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    <span class="status {{ $report->status_class }}">{{ $report->status }}</span>
+                                </td>
+
+                                <td>
+                                    <a class="link" href="{{ route('admin.reports.show', $report->id) }}">
+                                        View
                                     </a>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="empty">
+                                <td colspan="11" class="empty">
                                     No animal reports found.
                                 </td>
                             </tr>
@@ -283,8 +258,8 @@
                 </table>
             </div>
 
-            <div class="pagination">
-                {{ $reports->links() }}
+            <div class="pagination-wrap">
+                {{ $reports->links('pagination::default') }}
             </div>
         </div>
 

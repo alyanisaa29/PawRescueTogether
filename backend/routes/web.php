@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminReportController;
+use App\Http\Controllers\AdminShelterController;
 
 Route::get('/', function () {
     return redirect()->route('admin.login');
@@ -34,5 +35,24 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
     Route::delete('/reports/{id}', [AdminReportController::class, 'destroy'])
         ->name('admin.reports.destroy');
+
+    // Shelter / Rescue Centre information
+    Route::get('/shelters', [AdminShelterController::class, 'index'])
+        ->name('admin.shelters.index');
+
+    Route::get('/shelters/create', [AdminShelterController::class, 'create'])
+        ->name('admin.shelters.create');
+
+    Route::post('/shelters', [AdminShelterController::class, 'store'])
+        ->name('admin.shelters.store');
+
+    Route::get('/shelters/{id}/edit', [AdminShelterController::class, 'edit'])
+        ->name('admin.shelters.edit');
+
+    Route::put('/shelters/{id}', [AdminShelterController::class, 'update'])
+        ->name('admin.shelters.update');
+
+    Route::delete('/shelters/{id}', [AdminShelterController::class, 'destroy'])
+        ->name('admin.shelters.destroy');
 
 });
