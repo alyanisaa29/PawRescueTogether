@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'theme.dart';
 
 import 'home.dart';
+import 'map.dart'; //for mapping
 import 'report.dart';
 
 void main() {
@@ -42,8 +43,15 @@ class _PawRescueHomeState extends State<PawRescueHome> {
         children: [
           HomeScreen(
             openMap: () => setState(() => selectedTab = 1),
+            mapPreview: GestureDetector(
+            onTap: () => setState(() => selectedTab = 1),
+            child: RescueMapScreen(
+              active: selectedTab == 0,
+              previewOnly: true,
+            ),
+            ),
           ),
-          const Center(child: Text('Rescue Map')),
+          RescueMapScreen(active: selectedTab == 1),
           ReportScreen(active: selectedTab == 2),
           const Center(child: Text('My Profile')),
         ],
