@@ -10,6 +10,10 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+//for map
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+
 import 'config.dart';
 
 class ReportScreen extends StatefulWidget {
@@ -151,16 +155,22 @@ class _ReportScreenState extends State<ReportScreen> {
     final position = location;
     final image = photo;
 
-    if (animal == null || category == null || image == null || position == null) {
+    if (animal == null ||
+        category == null ||
+        image == null ||
+        position == null) {
       setState(() {
-        error = 'Choose an animal and category, add a photo, '
+        error =
+            'Choose an animal and category, add a photo, '
             'and wait for your location.';
       });
       return;
     }
 
     if (baseUrl.isEmpty) {
-      setState(() => error = 'The Laravel server address has not been set yet.');
+      setState(
+        () => error = 'The Laravel server address has not been set yet.',
+      );
       return;
     }
 
@@ -227,14 +237,14 @@ class _ReportScreenState extends State<ReportScreen> {
         photoName = null;
         description.clear();
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Report submitted')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Report submitted')));
       await refreshLocation();
     } on TimeoutException {
       if (mounted) {
         setState(() {
-          error = 'The server took too long. Check whether the report arrived '
+          error =
+              'The server took too long. Check whether the report arrived '
               'before submitting it again.';
         });
       }
@@ -291,7 +301,13 @@ class _ReportScreenState extends State<ReportScreen> {
         ),
         choices(
           'Case category',
-          const ['Injured', 'Abandoned', 'Trapped', 'Lost Pet', 'Suspected Cruelty'],
+          const [
+            'Injured',
+            'Abandoned',
+            'Trapped',
+            'Lost Pet',
+            'Suspected Cruelty',
+          ],
           category,
           (value) => setState(() => category = value),
         ),
@@ -313,22 +329,81 @@ class _ReportScreenState extends State<ReportScreen> {
         if (photo != null)
           Image.memory(photo!, height: 170, fit: BoxFit.contain),
         const SizedBox(height: 16),
-        Text('Date and time: ${DateFormat('dd/MM/yyyy HH:mm').format(reportedAt)}'),
+        Text(
+          'Date and time: ${DateFormat('dd/MM/yyyy HH:mm').format(reportedAt)}',
+        ),
         if (locating)
-          const Text('Finding your location…')
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Row(
+              children: [
+                SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                SizedBox(width: 10),
+                Text('Finding your location…'),
+              ],
+            ),
+          )
         else if (position == null)
           const Text('Location unavailable')
-        else
+        else ...[
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 180,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: FlutterMap(
+                options: MapOptions(
+                  initialCenter: LatLng(position.latitude, position.longitude),
+                  initialZoom: 16,
+                ),
+                children: [
+                  TileLayer(
+                    urlTemplate:
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    userAgentPackageName: 'com.example.paw_rescue_project',
+                  ),
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: LatLng(position.latitude, position.longitude),
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.topCenter,
+                        child: const Icon(
+                          Icons.location_pin,
+                          color: Colors.red,
+                          size: 40,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const RichAttributionWidget(
+                    attributions: [
+                      TextSourceAttribution('OpenStreetMap contributors'),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
           Text(
             'Latitude: ${position.latitude.toStringAsFixed(6)}\n'
             'Longitude: ${position.longitude.toStringAsFixed(6)}',
           ),
+        ],
         TextButton(
           onPressed: locating || sending ? null : refreshLocation,
           child: const Text('Refresh time and location'),
         ),
         if (error != null)
-          Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          Text(
+            error!,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
         FilledButton(
           onPressed: sending || locating || picking ? null : submitReport,
           child: sending
