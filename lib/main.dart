@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'theme.dart';
-
+import 'session_gate.dart';
+import 'profile.dart';
 import 'home.dart';
 import 'map.dart'; //for mapping
 import 'report.dart';
@@ -19,13 +20,22 @@ class MyApp extends StatelessWidget {
       title: 'Paw Rescue',
       debugShowCheckedModeBanner: false,
       theme: PawTheme.light,
-      home: const PawRescueHome(),
+      home: SessionGate(
+  homeBuilder: (onLogout) => PawRescueHome(
+    onLogout: onLogout,
+  ),
+),
     );
   }
 }
 
 class PawRescueHome extends StatefulWidget {
-  const PawRescueHome({super.key});
+  final VoidCallback onLogout;
+
+  const PawRescueHome({
+    super.key,
+    required this.onLogout,
+  });
 
   @override
   State<PawRescueHome> createState() => _PawRescueHomeState();
@@ -53,7 +63,7 @@ class _PawRescueHomeState extends State<PawRescueHome> {
           ),
           RescueMapScreen(active: selectedTab == 1),
           ReportScreen(active: selectedTab == 2),
-          const Center(child: Text('My Profile')),
+          ProfileScreen(onLogout: widget.onLogout),
         ],
       ),
       bottomNavigationBar: NavigationBar(

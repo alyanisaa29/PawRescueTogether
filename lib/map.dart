@@ -9,6 +9,7 @@ import 'package:http/http.dart'
 import 'package:latlong2/latlong.dart'; // Provides LatLng(latitude, longitude) for OSM
 
 import 'config.dart'; // Imports `baseUrl` (PAW_API_URL) and `getRescueLocation()`
+import 'case_details.dart';
 
 // ============================================================================
 // 1. DATA MODEL: Represents a single Animal Rescue Case from Laravel's JSON
@@ -360,100 +361,25 @@ class _RescueMapScreenState extends State<RescueMapScreen> {
   // 5. INTERACTIVE POPUPS: Case Details Sheet & Filter Sheet
   // ============================================================================
 
-  // Opens when a user taps any animal pin on the map
+    // Opens the Case Details page when an animal marker is tapped
   void _showCaseDetails(RescueCase item) {
-    final color = _statusColor(item.status);
-    final imageUrl = _resolvePhotoUrl(item.photoUrl);
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: color.withValues(alpha: 0.15),
-                        foregroundColor: color,
-                        child: Icon(_categoryIcon(item.category)),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${item.animalType} • ${item.category}',
-                              style: Theme.of(sheetContext)
-                                  .textTheme
-                                  .titleLarge,
-                            ),
-                            if (item.reportedAt != null)
-                              Text(
-                                'Reported: ${item.reportedAt}',
-                                style: Theme.of(sheetContext)
-                                    .textTheme
-                                    .bodySmall,
-                              ),
-                          ],
-                        ),
-                      ),
-                      Chip(
-                        label: Text(
-                          item.status,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        backgroundColor: color,
-                        side: BorderSide.none,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'Reported By: ${item.reportedBy ?? item.username ?? 'Anonymous'}',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Location: ${item.latitude.toStringAsFixed(6)}, '
-                    '${item.longitude.toStringAsFixed(6)}',
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    item.description.isEmpty
-                        ? 'No additional description provided.'
-                        : item.description,
-                  ),
-                  if (imageUrl.isNotEmpty) ...[
-                    const SizedBox(height: 14),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        imageUrl,
-                        height: 190,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CaseDetailsScreen(
+          caseId: item.id,
+          animalType: item.animalType,
+          category: item.category,
+          description: item.description,
+          status: item.status,
+          reportedBy:
+              item.reportedBy ?? item.username ?? 'Anonymous',
+          reportedAt: item.reportedAt ?? 'Not available',
+          latitude: item.latitude,
+          longitude: item.longitude,
+          photoUrl: _resolvePhotoUrl(item.photoUrl),
+        ),
+      ),
     );
   }
 
