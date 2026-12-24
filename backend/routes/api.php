@@ -6,7 +6,8 @@ use App\Http\Controllers\Api\ShelterApiController;
 use App\Http\Controllers\Api\AuthApiController;
 
 // Animal Report API
-Route::post('/reports', [ReportApiController::class, 'store']);
+Route::post('/reports', [ReportApiController::class, 'store'])
+    ->middleware('auth:sanctum');
 
 Route::get('/reports', [ReportApiController::class, 'index']);
 

@@ -12,13 +12,28 @@ class ReportApiController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'animal_type' => 'required|string|max:100',
-            'category' => 'required|string|max:100',
-            'description' => 'required|string',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
-            'latitude' => 'nullable|numeric|between:-90,90',
-            'longitude' => 'nullable|numeric|between:-180,180',
-        ]);
+    'animal_type' => [
+        'required',
+        'string',
+        \Illuminate\Validation\Rule::in(Report::ANIMAL_TYPES),
+    ],
+
+    'category' => [
+        'required',
+        'string',
+        \Illuminate\Validation\Rule::in(Report::CATEGORIES),
+    ],
+
+    'description' => 'required|string|max:2000',
+
+    'photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
+
+    'latitude' => 'required|numeric|between:-90,90',
+
+    'longitude' => 'required|numeric|between:-180,180',
+
+    'reported_at' => 'required|date_format:Y-m-d H:i:s',
+]);
 
         $photoPath = null;
 
@@ -29,10 +44,10 @@ class ReportApiController extends Controller
         }
 
         // Find the logged-in user from the app's Bearer token (Sanctum)
-        $user = auth('sanctum')->user();
+        $user = $request->user();
 
         $report = Report::create([
-            'user_id' => $user?->id,
+            'user_id' => $user->id,
             'animal_type' => $validated['animal_type'],
             'category' => $validated['category'],
             'description' => $validated['description'],
@@ -40,7 +55,7 @@ class ReportApiController extends Controller
             'latitude' => $validated['latitude'] ?? null,
             'longitude' => $validated['longitude'] ?? null,
             'user_agent' => $request->userAgent(),
-            'reported_at' => now(),
+            'reported_at' => $validated['reported_at'],
             'status' => 'New',
         ]);
 
